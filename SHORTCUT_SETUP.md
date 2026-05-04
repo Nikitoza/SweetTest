@@ -36,19 +36,17 @@
 
 ## 3. Действия шортката
 
-Всего понадобится **8 действий**. Добавляй по очереди через поиск внизу.
+Всего понадобится **7 действий**. Добавляй по очереди через поиск внизу.
 
-### Действие 1 — Get Images from Input
-Поиск: `Get Images from Input`
-- Источник: **Shortcut Input** (по умолчанию)
+> **Важно:** действие `Get Images from Input` **не используем** — оно ломает цепочку с некоторых источников шеринга (включая Photos и Blackboard), возвращая пустоту. Подаём `Shortcut Input` напрямую в Base64.
 
-### Действие 2 — Base64 Encode
+### Действие 1 — Base64 Encode
 Поиск: `Base64 Encode`
 - Encode/Decode: **Encode** (выбирается через тап на синюю пилюлю Encode)
-- Input: **Images** (магическая переменная из шага 1, подставляется автоматически)
+- Input: магическая переменная **Shortcut Input** (вставь через панель переменных над клавиатурой)
 - Раскрой стрелку **▾** → **Line Breaks: None** (важно — иначе API вернёт `invalid base64`)
 
-### Действие 3 — Get Contents of URL
+### Действие 2 — Get Contents of URL
 Поиск: `Get Contents of URL`
 - **URL:** `https://api.anthropic.com/v1/messages`
 - Раскрой стрелку **▾**
@@ -116,43 +114,43 @@ Add new header трижды:
 
 Стрелками назад выйди до самого верха.
 
-### Действие 4 — Get Dictionary Value (content)
+### Действие 3 — Get Dictionary Value (content)
 Поиск: `Get Dictionary Value`
 - Get: **Value**
 - Key: `content`
-- Dictionary: магическая переменная `Contents of URL` (результат шага 3)
+- Dictionary: магическая переменная `Contents of URL` (результат шага 2)
 
-### Действие 5 — Get Item from List
+### Действие 4 — Get Item from List
 Поиск: `Get Item from List`
 - Get: **First Item**
-- List: `Dictionary Value` (результат шага 4)
+- List: `Dictionary Value` (результат шага 3)
 
-### Действие 6 — Get Dictionary Value (text)
+### Действие 5 — Get Dictionary Value (text)
 Поиск: `Get Dictionary Value`
 - Get: **Value**
 - Key: `text`
-- Dictionary: `Item from List` (результат шага 5)
+- Dictionary: `Item from List` (результат шага 4)
 
-### Действие 7 — Get Dictionary Value (tasks)
+### Действие 6 — Get Dictionary Value (tasks)
 Поиск: `Get Dictionary Value`
 - Get: **Value**
 - Key: `tasks`
-- Dictionary: `Dictionary Value` (результат шага 6 — текст с JSON)
+- Dictionary: `Dictionary Value` (результат шага 5 — текст с JSON)
 
 > Shortcuts автоматически распарсит этот текст как JSON, потому что мы запрашиваем у него ключ.
 
-### Действие 8 — Repeat with Each + Add New Reminder
+### Действие 7 — Repeat with Each + Add New Reminder
 Поиск: `Repeat with Each`
-- Input: `Dictionary Value` (результат шага 7 — массив задач)
+- Input: `Dictionary Value` (результат шага 6 — массив задач)
 
 **Внутри цикла** (между Repeat with Each и End Repeat) добавь:
 
 Поиск: `Add New Reminder`
-- Title: **Repeat Item** (магическая переменная)
+- Title: **Repeat Item** (магическая переменная — обязательно вставить, иначе напоминания будут безымянные и iOS их молча отбросит)
 - List: твой список (например, **«Из заметок»**)
 - Срок: пусто
 
-### (Опционально) Действие 9 — Show Notification
+### (Опционально) Действие 8 — Show Notification
 После End Repeat:
 Поиск: `Show Notification`
 - Title: `Готово`
@@ -198,10 +196,9 @@ Add new header трижды:
 ## 7. Сводный список действий
 
 ```
-[Share Sheet: Images only, Ask for Images if empty]
-1. Get Images from Input
-2. Base64 Encode  (Encode, Line Breaks: None)
-3. Get Contents of URL  (POST)
+[Share Sheet: Images, If no input: Ask for Images]
+1. Base64 Encode  (Input: Shortcut Input, Encode, Line Breaks: None)
+2. Get Contents of URL  (POST)
      URL: https://api.anthropic.com/v1/messages
      Headers: x-api-key, anthropic-version=2023-06-01, content-type=application/json
      Body: JSON ─ собран внутри:
@@ -213,14 +210,16 @@ Add new header трижды:
              { type: text, text: <промпт> }
          ]}
        ]
-4. Get Dictionary Value: content       ← Contents of URL
-5. Get Item from List: First Item      ← результат 4
-6. Get Dictionary Value: text          ← результат 5
-7. Get Dictionary Value: tasks         ← результат 6 (Shortcuts парсит JSON-текст)
-8. Repeat with Each: результат 7
+3. Get Dictionary Value: content       ← Contents of URL
+4. Get Item from List: First Item      ← результат 3
+5. Get Dictionary Value: text          ← результат 4
+6. Get Dictionary Value: tasks         ← результат 5 (Shortcuts парсит JSON-текст)
+7. Repeat with Each: результат 6
    ↳ Add New Reminder: Title=Repeat Item, List=«Из заметок»
    End Repeat
-9. (опц.) Show Notification: «Готово»
+8. (опц.) Show Notification: «Готово»
 ```
+
+> **Подводный камень:** не используй `Get Images from Input` — на некоторых iOS-версиях / источниках Share Sheet оно возвращает пустоту. Подавай `Shortcut Input` сразу в Base64 Encode.
 
 Готово. Дальше — только использование.
