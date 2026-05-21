@@ -13,7 +13,7 @@
 4. Пополни баланс на $5 (хватит на тысячи запросов)
 
 ### 0.2. Список «Напоминаний»
-Создай новый список, например **«Из заметок»**, или используй существующий.
+Создай в приложении «Напоминания» список **«Blackboard»** (или используй существующий — главное запомнить имя).
 
 ---
 
@@ -147,7 +147,7 @@ Add new header трижды:
 
 Поиск: `Add New Reminder`
 - Title: **Repeat Item** (магическая переменная — обязательно вставить, иначе напоминания будут безымянные и iOS их молча отбросит)
-- List: твой список (например, **«Из заметок»**)
+- List: **Blackboard**
 - Срок: пусто
 
 ### (Опционально) Действие 8 — Show Notification
@@ -215,7 +215,7 @@ Add new header трижды:
 5. Get Dictionary Value: text          ← результат 4
 6. Get Dictionary Value: tasks         ← результат 5 (Shortcuts парсит JSON-текст)
 7. Repeat with Each: результат 6
-   ↳ Add New Reminder: Title=Repeat Item, List=«Из заметок»
+   ↳ Add New Reminder: Title=Repeat Item, List=Blackboard
    End Repeat
 8. (опц.) Show Notification: «Готово»
 ```
